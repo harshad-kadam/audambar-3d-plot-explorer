@@ -153,14 +153,24 @@ export function PlotDrawer({ plot, settings, onClose, onFocusPlot }: PlotDrawerP
           {/* Detail rows */}
           <div className="mt-3 space-y-2 rounded-xl bg-white/55 p-3 text-sm ring-1 ring-[#C6822A]/15">
             {geo && (
-              <div className="flex items-center justify-between text-[#2E1E12]">
-                <span className="flex items-center gap-1.5 text-[#6A4E37]">
-                  <Ruler className="h-4 w-4 text-[#C6822A]" /> Dimensions (approx.)
-                </span>
-                <span className="font-medium">
-                  {geo.frontageM.toFixed(1)} m × {geo.depthM.toFixed(1)} m
-                </span>
-              </div>
+              <>
+                <div className="flex items-center justify-between text-[#2E1E12]">
+                  <span className="text-[#6A4E37]">Gross Plot Area (Usable)</span>
+                  <span className="font-semibold">{geo.grossSqM.toFixed(2)} sq.m</span>
+                </div>
+                <div className="flex items-center justify-between text-[#2E1E12]">
+                  <span className="text-[#6A4E37]">20 ft Road Share</span>
+                  <span className="font-medium">{geo.roadSqM.toFixed(2)} sq.m</span>
+                </div>
+                <div className="flex items-center justify-between text-[#2E1E12]">
+                  <span className="flex items-center gap-1.5 text-[#6A4E37]">
+                    <Ruler className="h-4 w-4 text-[#C6822A]" /> Frontage × Depth
+                  </span>
+                  <span className="font-medium">
+                    {geo.frontageM.toFixed(1)} m × {geo.depthM.toFixed(1)} m
+                  </span>
+                </div>
+              </>
             )}
             <div className="flex items-center justify-between text-[#2E1E12]">
               <span className="flex items-center gap-1.5 text-[#6A4E37]">

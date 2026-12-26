@@ -63,6 +63,10 @@ export interface PlotGeometry {
   sizeR: number;
   sizeSqM: number;
   sizeSqFt: number;
+  /** Exact buildable gross plot area outside the 20ft road (sq.m) from Survey No. 77 table */
+  grossSqM: number;
+  /** Exact proportional half-road area share (sq.m) from Survey No. 77 table */
+  roadSqM: number;
   frontageM: number;
   depthM: number;
   facing: string;
