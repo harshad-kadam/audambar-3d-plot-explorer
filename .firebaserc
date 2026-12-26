@@ -1,0 +1,17 @@
+{
+  "projects": {
+    "default": "audambar-plotting-demo"
+  },
+  "targets": {
+    "audambar-plotting-demo": {
+      "hosting": {
+        "explorer": [
+          "audambar-explorer"
+        ],
+        "admin": [
+          "audambar-admin"
+        ]
+      }
+    }
+  }
+}

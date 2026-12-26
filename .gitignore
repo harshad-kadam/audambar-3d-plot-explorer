@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Builds
+dist/
+build/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+*.pem
+service-account*.json
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# OS / Editor / Scratch
+.DS_Store
+*.log
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+*.sqlite*
+
+# Blender backups
+blender/*.blend1
+blender/*.blend2
+blender/renders/

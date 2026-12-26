@@ -1,0 +1,21 @@
+{
+  "name": "audambar-3d-plot-explorer",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "packages/shared",
+    "apps/explorer",
+    "apps/admin"
+  ],
+  "scripts": {
+    "dev:explorer": "npm run dev --workspace=@audambar/explorer",
+    "dev:admin": "npm run dev --workspace=@audambar/admin",
+    "build": "npm run build --workspace=@audambar/explorer && npm run build --workspace=@audambar/admin",
+    "build:explorer": "npm run build --workspace=@audambar/explorer",
+    "build:admin": "npm run build --workspace=@audambar/admin",
+    "typecheck": "npm run typecheck --workspace=@audambar/explorer && npm run typecheck --workspace=@audambar/admin"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

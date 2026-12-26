@@ -1,0 +1,314 @@
+rules_version = '2';
+
+// ============================================================================
+// Audambar 3D Plot Explorer & Admin — Cloud Firestore Security Rules
+// ============================================================================
+//
+// HOW TO BOOTSTRAP THE FIRST ADMIN (Firebase Console / Admin SDK):
+//   Both `admins/{uid}` and `adminEmails/{email}` are read-only for clients
+//   (`allow write: if false;`). Manage them strictly in the Firebase Console
+//   (Firestore Database -> Start collection) or via the Firebase Admin SDK.
+//
+//   Option A — By Firebase Auth UID (recommended, works with any provider):
+//     1. Sign in once with the intended admin account in Firebase Auth
+//        (or look up the user under Authentication -> Users -> User UID).
+//     2. Create document: admins/{AUTH_UID}
+//     3. Example fields:
+//          createdAt: (timestamp) current server time
+//          note:      (string)    "Bootstrap owner"
+//
+//   Option B — By Verified Email (lowercased document ID):
+//     1. Ensure the user's email is verified (`email_verified == true`).
+//     2. Create document: adminEmails/{lowercase_email}
+//        (e.g., adminEmails/owner@example.com — MUST be all lowercase!)
+//     3. Example fields:
+//          createdAt: (timestamp) current server time
+//          note:      (string)    "Bootstrap owner email"
+//
+//   Note: Do NOT store private buyer info in `plots` or `settings/public`.
+//   Public read access is strictly scoped to non-PII catalog and contact info.
+//
+// ============================================================================
+// Assumed Data Model
+// ============================================================================
+//
+// Collection: admins
+// Document ID: {uid} (Firebase Auth UID)
+// Access: Self-get only; no list; writes disabled (Console/Admin SDK only)
+//
+// Collection: adminEmails
+// Document ID: {email} (lowercased verified email address)
+// Access: Self-get only (email_verified == true); no list; writes disabled
+//
+// Collection: plots
+// Document ID: {plotId} matching ^(0[1-9]|[1-7][0-9]|8[0-4])$ ("01".."84")
+// Access: Public read (get, list); admin create/update; no delete
+// Fields:
+//   - plotNumber: string    (required, immutable, == plotId)
+//   - status:     string    (required, 'available' | 'sold')
+//   - sizeR:      number    (required, immutable, > 0 && <= 10000)
+//   - sizeSqM:    number    (required, immutable, > 0 && <= 1000000)
+//   - sizeSqFt:   number    (required, immutable, > 0 && <= 10000000)
+//   - column:     string    (required, immutable, 'east' | 'west')
+//   - facing:     string    (required, immutable, 1..60 chars)
+//   - updatedAt:  timestamp (required, == request.time on create/update)
+//   - updatedBy:  string    (optional, 0..120 chars)
+//
+// Collection: plotsPrivate
+// Document ID: {plotId} matching ^(0[1-9]|[1-7][0-9]|8[0-4])$ ("01".."84")
+// Access: Admin read/create/update; no delete
+// Fields:
+//   - plotNumber:    string    (optional, immutable if set, == plotId)
+//   - buyerName:     string    (optional, 0..120 chars)
+//   - buyerPhone:    string    (optional, 0..25 chars)
+//   - internalPrice: number|null (optional, null or >= 0 && <= 100000000000)
+//   - notes:         string    (optional, 0..2000 chars)
+//   - updatedAt:     timestamp (required, == request.time on create/update)
+//   - updatedBy:     string    (optional, 0..120 chars)
+//
+// Collection: inquiries
+// Document ID: {inquiryId} (auto-generated)
+// Access: Public create (status forced to 'new'); admin read/update/delete
+// Fields:
+//   - plotNumber: string    (required, immutable, ^(general|0[1-9]|[1-7][0-9]|8[0-4])$)
+//   - name:       string    (required, immutable, 1..120 chars)
+//   - phone:      string    (required, immutable, 7..25 chars)
+//   - message:    string    (required, immutable, 0..1000 chars)
+//   - status:     string    (required, 'new' on create; 'new'|'contacted'|'closed' on update)
+//   - createdAt:  timestamp (required, immutable, == request.time on create)
+//   - adminNotes: string    (optional, admin update only, 0..1000 chars)
+//   - updatedAt:  timestamp (optional, admin update only, == request.time on update)
+//
+// Collection: settings
+// Document ID: 'public' (only document allowed for public get & admin writes)
+// Access: Public get on 'public'; admin get/list; admin create/update 'public'; no delete
+// Fields:
+//   - whatsappNumber: string    (required, matches ^[0-9]{0,15}$)
+//   - contactPhone:   string    (required, 0..25 chars)
+//   - contactName:    string    (required, 0..120 chars)
+//   - siteTitle:      string    (required, 1..160 chars)
+//   - updatedAt:      timestamp (required, == request.time on create/update)
+//   - updatedBy:      string    (optional, 0..120 chars)
+//
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ========================================================================
+    // Helper Functions
+    // ========================================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasVerifiedEmail() {
+      return isAuthenticated() &&
+             ('email' in request.auth.token) &&
+             (request.auth.token.email is string) &&
+             ('email_verified' in request.auth.token) &&
+             request.auth.token.email_verified == true;
+    }
+
+    // Trusted RBAC check: server-managed admin allowlists only.
+    function isAdmin() {
+      return isAuthenticated() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (hasVerifiedEmail() &&
+         exists(/databases/$(database)/documents/adminEmails/$(request.auth.token.email.lower())))
+      );
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string &&
+             val.size() >= minLen &&
+             val.size() <= maxLen;
+    }
+
+    function isValidOptionalStringField(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    function isPositiveFinite(val, maxVal) {
+      return val is number && val > 0 && val <= maxVal;
+    }
+
+    function isValidPlotId(plotId) {
+      return plotId.matches('^(0[1-9]|[1-7][0-9]|8[0-4])$');
+    }
+
+    function isValidInquiryPlotNumber(val) {
+      return val is string && val.matches('^(general|0[1-9]|[1-7][0-9]|8[0-4])$');
+    }
+
+    function isValidInternalPrice(val) {
+      return val == null || (val is number && val >= 0 && val <= 100000000000);
+    }
+
+    // ========================================================================
+    // Domain Validators (used in both create and update)
+    // ========================================================================
+
+    function isValidPlotState(data, plotId) {
+      return isValidPlotId(plotId) &&
+             hasRequiredFields(data, [
+               'plotNumber', 'status', 'sizeR', 'sizeSqM', 'sizeSqFt',
+               'column', 'facing', 'updatedAt'
+             ]) &&
+             hasOnlyAllowedFields(data, [
+               'plotNumber', 'status', 'sizeR', 'sizeSqM', 'sizeSqFt',
+               'column', 'facing', 'updatedAt', 'updatedBy'
+             ]) &&
+             data.plotNumber is string && data.plotNumber == plotId &&
+             data.status in ['available', 'sold'] &&
+             data.column in ['east', 'west'] &&
+             isValidString(data.facing, 1, 60) &&
+             isPositiveFinite(data.sizeR, 10000) &&
+             isPositiveFinite(data.sizeSqM, 1000000) &&
+             isPositiveFinite(data.sizeSqFt, 10000000) &&
+             data.updatedAt is timestamp && data.updatedAt == request.time &&
+             isValidOptionalStringField(data, 'updatedBy', 0, 120);
+    }
+
+    function isValidPlotCreate(data, plotId) {
+      return isValidPlotState(data, plotId);
+    }
+
+    // Structural & survey size fields are strictly locked/immutable on update.
+    function isValidPlotUpdate(data, existing, plotId) {
+      return data.diff(existing).affectedKeys().hasOnly(['status', 'updatedAt', 'updatedBy']) &&
+             isValidPlotState(data, plotId);
+    }
+
+    function isValidPlotPrivate(data, plotId) {
+      return isValidPlotId(plotId) &&
+             hasRequiredFields(data, ['updatedAt']) &&
+             hasOnlyAllowedFields(data, [
+               'plotNumber', 'buyerName', 'buyerPhone', 'internalPrice',
+               'notes', 'updatedAt', 'updatedBy'
+             ]) &&
+             (!('plotNumber' in data) || (data.plotNumber is string && data.plotNumber == plotId)) &&
+             isValidOptionalStringField(data, 'buyerName', 0, 120) &&
+             isValidOptionalStringField(data, 'buyerPhone', 0, 25) &&
+             (!('internalPrice' in data) || isValidInternalPrice(data.internalPrice)) &&
+             isValidOptionalStringField(data, 'notes', 0, 2000) &&
+             data.updatedAt is timestamp && data.updatedAt == request.time &&
+             isValidOptionalStringField(data, 'updatedBy', 0, 120);
+    }
+
+    function isValidInquiryCreate(data) {
+      return hasRequiredFields(data, [
+               'plotNumber', 'name', 'phone', 'message', 'status', 'createdAt'
+             ]) &&
+             hasOnlyAllowedFields(data, [
+               'plotNumber', 'name', 'phone', 'message', 'status', 'createdAt'
+             ]) &&
+             isValidInquiryPlotNumber(data.plotNumber) &&
+             isValidString(data.name, 1, 120) &&
+             isValidString(data.phone, 7, 25) &&
+             isValidString(data.message, 0, 1000) &&
+             data.status == 'new' &&
+             data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isValidInquiryUpdate(data, existing) {
+      return data.diff(existing).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']) &&
+             hasRequiredFields(data, [
+               'plotNumber', 'name', 'phone', 'message', 'status', 'createdAt'
+             ]) &&
+             hasOnlyAllowedFields(data, [
+               'plotNumber', 'name', 'phone', 'message', 'status', 'createdAt',
+               'adminNotes', 'updatedAt'
+             ]) &&
+             isValidInquiryPlotNumber(data.plotNumber) &&
+             isValidString(data.name, 1, 120) &&
+             isValidString(data.phone, 7, 25) &&
+             isValidString(data.message, 0, 1000) &&
+             data.createdAt is timestamp &&
+             data.status in ['new', 'contacted', 'closed'] &&
+             isValidOptionalStringField(data, 'adminNotes', 0, 1000) &&
+             data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidPublicSettings(data) {
+      return hasRequiredFields(data, [
+               'whatsappNumber', 'contactPhone', 'contactName', 'siteTitle', 'updatedAt'
+             ]) &&
+             hasOnlyAllowedFields(data, [
+               'whatsappNumber', 'contactPhone', 'contactName', 'siteTitle',
+               'updatedAt', 'updatedBy'
+             ]) &&
+             data.whatsappNumber is string && data.whatsappNumber.matches('^[0-9]{0,15}$') &&
+             isValidString(data.contactPhone, 0, 25) &&
+             isValidString(data.contactName, 0, 120) &&
+             isValidString(data.siteTitle, 1, 160) &&
+             data.updatedAt is timestamp && data.updatedAt == request.time &&
+             isValidOptionalStringField(data, 'updatedBy', 0, 120);
+    }
+
+    // ========================================================================
+    // Collection Rules
+    // ========================================================================
+
+    // Server-managed admin allowlist by Auth UID
+    match /admins/{uid} {
+      allow get: if isAuthenticated() && request.auth.uid == uid;
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // Server-managed admin allowlist by verified lowercase email
+    match /adminEmails/{email} {
+      allow get: if hasVerifiedEmail() && request.auth.token.email.lower() == email;
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // Public non-PII plot catalog ("01".."84")
+    match /plots/{plotId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidPlotCreate(request.resource.data, plotId);
+      allow update: if isAdmin() && isValidPlotUpdate(request.resource.data, resource.data, plotId);
+      allow delete: if false;
+    }
+
+    // Private admin-only buyer metadata & notes ("01".."84")
+    match /plotsPrivate/{plotId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidPlotPrivate(request.resource.data, plotId);
+      allow update: if isAdmin() && isValidPlotPrivate(request.resource.data, plotId);
+      allow delete: if false;
+    }
+
+    // Public lead submission (write-only); admin triage & deletion
+    match /inquiries/{inquiryId} {
+      allow read: if isAdmin();
+      allow create: if isValidInquiryCreate(request.resource.data);
+      allow update: if isAdmin() && isValidInquiryUpdate(request.resource.data, resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Public site contact settings (only docId == 'public' is publicly readable)
+    match /settings/{docId} {
+      allow get: if docId == 'public' || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin() && docId == 'public' && isValidPublicSettings(request.resource.data);
+      allow update: if isAdmin() && docId == 'public' && isValidPublicSettings(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
