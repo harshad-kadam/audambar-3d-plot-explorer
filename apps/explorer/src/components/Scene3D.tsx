@@ -212,7 +212,21 @@ function BlenderSiteModel({ timeOfDay }: { timeOfDay: TimeOfDay }) {
         if (name.includes('Bulbs') || name.includes('Lantern') || name.includes('DiyaLamp')) {
           mat.emissive = new THREE.Color('#FFD07A');
           mat.emissiveIntensity =
-            timeOfDay === 'night' ? 5.2 : timeOfDay === 'golden' ? 2.8 : 0.4;
+            timeOfDay === 'night' ? 5.6 : timeOfDay === 'golden' ? 2.8 : 0.35;
+          mat.needsUpdate = true;
+        }
+        if (name.includes('WindowsLit')) {
+          if (timeOfDay === 'day') {
+            mat.color.set('#1F2C3A');
+            mat.emissive = new THREE.Color('#000000');
+            mat.emissiveIntensity = 0;
+            mat.roughness = 0.2;
+          } else {
+            mat.color.set('#FFE3A8');
+            mat.emissive = new THREE.Color('#FFBE62');
+            mat.emissiveIntensity = timeOfDay === 'night' ? 2.1 : 0.85;
+            mat.roughness = 0.35;
+          }
           mat.needsUpdate = true;
         }
         if (name.includes('RiverWater')) {
@@ -221,10 +235,12 @@ function BlenderSiteModel({ timeOfDay }: { timeOfDay: TimeOfDay }) {
             mat.map.wrapT = THREE.RepeatWrapping;
             riverTexRef.current = mat.map;
           }
-          mat.roughness = timeOfDay === 'night' ? 0.28 : 0.38;
-          mat.metalness = 0.08;
+          // Toned-down envMap reflection so river always stays rich blue-teal without white glare!
+          mat.roughness = timeOfDay === 'night' ? 0.45 : 0.62;
+          mat.metalness = 0.04;
+          mat.envMapIntensity = 0.22;
           mat.color.set(
-            timeOfDay === 'night' ? '#102436' : timeOfDay === 'golden' ? '#2A5368' : '#266886'
+            timeOfDay === 'night' ? '#122E44' : timeOfDay === 'golden' ? '#24526A' : '#246B8A'
           );
           mat.needsUpdate = true;
         }
@@ -595,14 +611,14 @@ function LightingRig({ timeOfDay }: { timeOfDay: TimeOfDay }) {
   const cfg = useMemo(() => {
     if (timeOfDay === 'night') {
       return {
-        bg: '#0C1423',
-        fog: '#111E33',
-        ambient: 0.24,
-        hemiSky: '#3A507B',
-        hemiGround: '#1E1812',
-        hemiInt: 0.45,
-        sunColor: '#A4C0EC',
-        sunInt: 0.5,
+        bg: '#0E192B',
+        fog: '#142238',
+        ambient: 0.34,
+        hemiSky: '#4A6696',
+        hemiGround: '#2A2118',
+        hemiInt: 0.58,
+        sunColor: '#AEC8F0',
+        sunInt: 0.62,
         sunPos: [-90, 120, -80] as [number, number, number],
       };
     }

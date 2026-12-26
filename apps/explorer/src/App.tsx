@@ -11,6 +11,7 @@ import {
   Route,
   Eye,
   X,
+  Sparkles,
 } from 'lucide-react';
 import {
   DEFAULT_PUBLIC_SETTINGS,
@@ -31,13 +32,14 @@ import type { CameraPresetKey, HoveredPlotInfo, StatusFilter, TimeOfDay } from '
 export default function App() {
   const [plots, setPlots] = useState<PublicPlot[]>([]);
   const [settings, setSettings] = useState<PublicSettings>(DEFAULT_PUBLIC_SETTINGS);
-  const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>('day');
+  const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>('night');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [selectedPlotNumber, setSelectedPlotNumber] = useState<string | null>(null);
   const [hoveredPlot, setHoveredPlot] = useState<HoveredPlotInfo | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [locationOpen, setLocationOpen] = useState(false);
+  const [modalInitialTab, setModalInitialTab] = useState<'map' | 'highlights'>('map');
   const [cameraRequest, setCameraRequest] = useState<{
     key: CameraPresetKey | 'plot';
     plotNumber?: string;
@@ -201,7 +203,22 @@ export default function App() {
           </button>
 
           <button
-            onClick={() => setLocationOpen(true)}
+            onClick={() => {
+              setModalInitialTab('highlights');
+              setLocationOpen(true);
+            }}
+            aria-label="Open project highlights and distances"
+            className={`${hudClass} flex h-11 items-center gap-1.5 rounded-2xl px-3 text-xs font-semibold transition active:scale-95 sm:px-3.5`}
+          >
+            <Sparkles className="h-4 w-4 text-[#C6822A]" />
+            <span className="hidden sm:inline">Highlights</span>
+          </button>
+
+          <button
+            onClick={() => {
+              setModalInitialTab('map');
+              setLocationOpen(true);
+            }}
             aria-label="Open Google Maps location and directions"
             className={`${hudClass} flex h-11 items-center gap-1.5 rounded-2xl px-3 text-xs font-semibold transition active:scale-95 sm:px-3.5`}
           >
@@ -404,8 +421,12 @@ export default function App() {
         onFocusPlot={handleFocusPlot}
       />
 
-      {/* Google Maps Platform Location Modal */}
-      <LocationModal open={locationOpen} onClose={() => setLocationOpen(false)} />
+      {/* Google Maps Platform Location, Highlights & Distances Modal */}
+      <LocationModal
+        open={locationOpen}
+        initialTab={modalInitialTab}
+        onClose={() => setLocationOpen(false)}
+      />
     </div>
   );
 }

@@ -20,6 +20,13 @@ export const PROJECT_INFO = {
 } as const;
 
 export const GPS_COORDINATES = {
+  visitUrl: 'https://maps.app.goo.gl/ZwEacyjLT6Az6F1w9?g_st=ac',
+  entrancePin: {
+    label: 'Audambar Entrance (Thakar Nagar Rd)',
+    plusCode: 'HPCH+C83 Man, Maharashtra',
+    lat: 18.571119,
+    lng: 73.728292,
+  },
   corner1: {
     label: 'Corner 1 (North-West)',
     plusCode: 'HPCH+C83 Man, Maharashtra',
@@ -55,6 +62,39 @@ export const GPS_COORDINATES = {
     lng: 73.7289209,
   },
 } as const;
+
+export const PROJECT_HIGHLIGHTS = [
+  'Prime location near VTP Monarque township',
+  'On 18 m Thakar Nagar Road connecting directly to Mahalunge–Maan Road',
+  'Nearest plotted project to Hinjawadi IT Park Phase 1, Phase 2 & Phase 3',
+  'Peaceful, away from city pollution with open Sahyadri hill & riverside views',
+  'Rapidly developing residential belt with completed apartments nearby',
+  'Concrete 20 ft internal road, street lights, temple & clear survey demarcation',
+] as const;
+
+export interface LandmarkDistance {
+  name: string;
+  distance: string;
+  category: 'Connectivity' | 'IT Hub' | 'Education' | 'Hospitality' | 'Lifestyle' | 'Healthcare';
+}
+
+export const NEARBY_DISTANCES: LandmarkDistance[] = [
+  { name: 'Mahalunge–Maan Road', distance: '~0.5 km', category: 'Connectivity' },
+  { name: 'VTP Monarque Township', distance: '~0.8 km', category: 'Lifestyle' },
+  { name: 'Time Square Bridge (River Crossing)', distance: '~0.8 km', category: 'Connectivity' },
+  { name: 'Blue Ridge Township', distance: '2.8 km', category: 'Lifestyle' },
+  { name: 'Bliss International School', distance: '3.0 km', category: 'Education' },
+  { name: 'Balewadi Sports Complex (Stadium)', distance: '~3.5 km', category: 'Lifestyle' },
+  { name: 'Wipro Circle (Hinjawadi)', distance: '3.7 km', category: 'IT Hub' },
+  { name: 'Shivaji Chowk (Hinjawadi)', distance: '4.0 km', category: 'Connectivity' },
+  { name: 'Hinjawadi Phase 1 (Infosys Circle)', distance: '~4.5 km', category: 'IT Hub' },
+  { name: 'The Orchid Hotel (Balewadi)', distance: '5.0 km', category: 'Hospitality' },
+  { name: 'Ruby Hall Clinic (Hinjawadi)', distance: '~5.5 km', category: 'Healthcare' },
+  { name: 'D-Mart Hinjawadi', distance: '~5.5 km', category: 'Lifestyle' },
+  { name: 'Hinjawadi Phase 2 & Phase 3 IT Park', distance: '~4–6 km', category: 'IT Hub' },
+  { name: 'Balewadi High Street', distance: '~8 km', category: 'Lifestyle' },
+  { name: 'Mumbai–Pune Expressway (Wakad/Kiwale)', distance: '~12 km', category: 'Connectivity' },
+];
 
 export const BRAND_COLORS = {
   cream: '#FAF3E3',

@@ -215,15 +215,24 @@ def main():
     mat_shrub = make_mat("ShrubGreen", (0.19, 0.41, 0.15), roughness=0.84)
 
     # Authentic Pune / Maan / Hinjawadi stucco building palette
-    mat_bldg_cream = make_mat("BldgCream", (0.87, 0.83, 0.76), roughness=0.85, tex_file="tex_plaster.jpg")
-    mat_bldg_peach = make_mat("BldgPeach", (0.84, 0.66, 0.55), roughness=0.85, tex_file="tex_plaster.jpg", tint=(0.98, 0.78, 0.66))
-    mat_bldg_grey = make_mat("BldgGrey", (0.76, 0.77, 0.76), roughness=0.86, tex_file="tex_plaster.jpg", tint=(0.86, 0.88, 0.88))
-    mat_bldg_sage = make_mat("BldgSage", (0.72, 0.78, 0.68), roughness=0.85, tex_file="tex_plaster.jpg", tint=(0.82, 0.90, 0.78))
-    mat_bldg_trim_y = make_mat("BldgTrimYellow", (0.88, 0.70, 0.20), roughness=0.68)
-    mat_bldg_trim_t = make_mat("BldgTrimTerracotta", (0.64, 0.34, 0.22), roughness=0.72)
-    mat_bldg_win = make_mat("BldgWindow", (0.12, 0.17, 0.22), roughness=0.18, metallic=0.45)
+    mat_bldg_cream = make_mat("BldgCream", (0.88, 0.84, 0.76), roughness=0.85, tex_file="tex_plaster.jpg")
+    mat_bldg_white = make_mat("BldgWhite", (0.94, 0.94, 0.92), roughness=0.82, tex_file="tex_plaster.jpg", tint=(1.05, 1.05, 1.04))
+    mat_bldg_peach = make_mat("BldgPeach", (0.87, 0.68, 0.56), roughness=0.84, tex_file="tex_plaster.jpg", tint=(1.02, 0.80, 0.66))
+    mat_bldg_terracotta = make_mat("BldgTerracotta", (0.76, 0.36, 0.24), roughness=0.82, tex_file="tex_plaster.jpg", tint=(0.90, 0.44, 0.30))
+    mat_bldg_teal = make_mat("BldgTealBlue", (0.14, 0.30, 0.38), roughness=0.72)
+    mat_bldg_slate = make_mat("BldgSlateBlue", (0.28, 0.34, 0.42), roughness=0.76)
+    mat_bldg_grey = make_mat("BldgGrey", (0.64, 0.65, 0.66), roughness=0.86, tex_file="tex_plaster.jpg", tint=(0.76, 0.78, 0.80))
+    mat_bldg_sage = make_mat("BldgSage", (0.68, 0.77, 0.66), roughness=0.85, tex_file="tex_plaster.jpg", tint=(0.80, 0.90, 0.78))
+    mat_bldg_rcc = make_mat("BldgRawRCC", (0.48, 0.47, 0.45), roughness=0.92)
+    mat_bldg_trim_y = make_mat("BldgTrimYellow", (0.90, 0.72, 0.20), roughness=0.68)
+    mat_bldg_trim_t = make_mat("BldgTrimTerracotta", (0.68, 0.30, 0.20), roughness=0.72)
+    mat_bldg_win = make_mat("BldgWindow", (0.12, 0.17, 0.23), roughness=0.18, metallic=0.45)
+    mat_bldg_win_lit = make_mat("BldgWindowLit", (1.0, 0.85, 0.56), roughness=0.2, emission=(1.0, 0.78, 0.40), emission_strength=2.2)
     mat_tank_black = make_mat("WaterTankBlack", (0.09, 0.10, 0.11), roughness=0.45)
-    mat_tower = make_mat("DistantTower", (0.66, 0.69, 0.73), roughness=0.78)
+    mat_tank_white = make_mat("WaterTankWhite", (0.92, 0.92, 0.90), roughness=0.42)
+    mat_tower = make_mat("DistantTower", (0.76, 0.78, 0.82), roughness=0.76, tex_file="tex_plaster.jpg")
+    mat_hill = make_mat("SahyadriHill", (0.28, 0.34, 0.24), roughness=0.98)
+    mat_hill_far = make_mat("SahyadriHillFar", (0.35, 0.40, 0.32), roughness=0.99)
 
     south = data["south"]
     north = data["north"]
@@ -246,17 +255,60 @@ def main():
     for idx, (pos, sz, m, ang) in enumerate(farm_specs):
         add_box(f"FarmField_{idx}", pos, sz, rot_y_rad=ang, mat=m, col=col_env, uv_scale=0.03)
 
-    # 2. Southern River — strictly SOUTH of plots 42/43 AND Temple with a generous ~45m open green buffer!
-    # Minimum water edge z >= max_plot_z + 45 m across the entire corridor width!
+    # 2. Southern River (Mula River, gentle SW->NE angle from Image 3, safely >=42m south of plots+temple!)
     river_pts = []
-    for i in range(26):
-        t = (i - 12.5) / 12.5  # -1..+1
-        rx = south["x"] + t * 560.0
-        # Gentle natural river bend, keeping northernmost meander safely south of the temple buffer
-        rz = max_plot_z + 88.0 + math.sin(t * 2.1 + 0.4) * 16.0 - t * 18.0
+    for i in range(28):
+        t = (i - 13.5) / 13.5  # -1..+1
+        rx = south["x"] + t * 620.0
+        # Slight natural SW->NE slope keeping the closest meander strictly south of the 45m buffer
+        rz = max_plot_z + 102.0 + math.sin(t * 2.0 + 0.5) * 14.0 - t * 52.0
         river_pts.append({"x": rx, "z": rz})
     add_ribbon("SouthernRiverBank", river_pts, 46.0, -0.14, 0.20, mat_river_bank, col_env, uv_u=2.0, uv_v_scale=0.025)
     add_ribbon("SouthernRiverWater", river_pts, 30.0, -0.01, 0.14, mat_river, col_env, uv_u=1.0, uv_v_scale=0.03)
+
+    # Precompute main 18m Thakar Nagar Rd geometry (used by both road and Mahalunge-Maan connector)
+    mrc = data["mainRoadCenter"]
+    mra = data["mainRoadAngleRad"]
+    mr_dx, mr_dz = math.sin(mra), -math.cos(mra)
+
+    # Time Square Bridge + Mahalunge-Maan connecting road (seen on Image 3 east of plotting!)
+    bridge_x = south["x"] + 210.0
+    bridge_idx = min(range(len(river_pts)), key=lambda idx: abs(river_pts[idx]["x"] - bridge_x))
+    br = river_pts[bridge_idx]
+    bridge_pts = [
+        {"x": br["x"] + 24, "z": br["z"] + 62},
+        {"x": br["x"] + 12, "z": br["z"] + 2},
+        {"x": br["x"] + 4, "z": br["z"] - 95},
+        {"x": br["x"] + 20, "z": br["z"] - 290},
+        {"x": mrc["x"] + mr_dx * 210, "z": mrc["z"] + mr_dz * 210},
+    ]
+    add_ribbon("MahalungeMaanRoad", bridge_pts, 7.5, 0.02, 0.16, mat_asphalt, col_roads, uv_u=1.0, uv_v_scale=0.04)
+    # Elevated bridge deck parapet rails across the water
+    add_box("TimeSquareBridgeDeck", (br["x"] + 12, 1.35, br["z"]), (16.5, 0.65, 86.0), rot_y_rad=-0.12, mat=mat_concrete, col=col_roads, uv_scale=0.08)
+    for sx in (-7.9, 7.9):
+        add_box(f"BridgeRail_{sx}", (br["x"] + 12 + sx, 2.15, br["z"]), (0.55, 1.0, 86.0), rot_y_rad=-0.12, mat=mat_border_white, col=col_roads)
+
+    # Distant Rolling Sahyadri / Mulshi Hills rising behind the southern river (from Image 1!)
+    bm_h1, bm_h2 = bmesh.new(), bmesh.new()
+    for hx, hz, rx, ry, rz, target_bm in [
+        (-280, max_plot_z + 390, 260, 82, 150, bm_h1),
+        (45, max_plot_z + 410, 310, 108, 165, bm_h1),
+        (360, max_plot_z + 380, 240, 74, 145, bm_h1),
+        (-130, max_plot_z + 520, 340, 128, 185, bm_h2),
+        (260, max_plot_z + 510, 320, 118, 180, bm_h2),
+    ]:
+        g = bmesh.ops.create_icosphere(target_bm, subdivisions=3, radius=1.0)
+        bmesh.ops.scale(target_bm, vec=(rx, rz, ry), verts=g["verts"])
+        bmesh.ops.transform(target_bm, matrix=Matrix.Translation(bpt(hx, -12, hz)), verts=g["verts"])
+    for bm_h, nm, mt in [(bm_h1, "SahyadriHillsNear", mat_hill), (bm_h2, "SahyadriHillsFar", mat_hill_far)]:
+        mesh = bpy.data.meshes.new(nm)
+        bm_h.to_mesh(mesh)
+        bm_h.free()
+        for poly in mesh.polygons:
+            poly.use_smooth = True
+        o_h = bpy.data.objects.new(nm, mesh)
+        o_h.data.materials.append(mt)
+        link_obj(o_h, col_env)
 
     # Scattered riverbank boulders on northern embankment for realism
     bm_boulders = bmesh.new()
@@ -710,49 +762,89 @@ def main():
         obj.data.materials.append(mat)
         link_obj(obj, col_trees)
 
-    # 10. Realistic Neighboring Maan/Hinjawadi Buildings (chajja frames, balconies, water tanks, stair towers!)
-    bm_bc, bm_bp, bm_bg, bm_bs = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
-    bm_bty, bm_btt, bm_bw, bm_btk, bm_tw = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    # 10. Realistic Colorful Neighboring Buildings (faithfully matching Images 1, 2 & 3!)
+    bm_bc, bm_bw_wall, bm_bp, bm_bg, bm_bs = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    bm_bteal, bm_bslate, bm_bterra, bm_brcc = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    bm_bty, bm_btt, bm_bw, bm_bw_lit, bm_btk, bm_btkw, bm_tw = (
+        bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    )
 
     def add_box_bm(bm_target, x, y, z, w, d, h, ang):
         g = bmesh.ops.create_cube(bm_target, size=1.0)
         bmesh.ops.scale(bm_target, vec=(w, d, h), verts=g["verts"])
         bmesh.ops.transform(bm_target, matrix=Matrix.Translation(bpt(x, y, z)) @ Matrix.Rotation(-ang, 4, 'Z'), verts=g["verts"])
 
-    def add_building(x, z, w, d, h, ang, target_bm, trim_bm=None):
+    def add_building(x, z, w, d, h, ang, target_bm, accent_bm=None, trim_bm=None, white_tank=False, lit_chance=0.5):
         # Main stucco mass
         add_box_bm(target_bm, x, h * 0.5, z, w, d, h, ang)
         # Parapet wall coping
-        add_box_bm(target_bm, x, h + 0.45, z, w + 0.35, d + 0.35, 0.9, ang)
-        # Stair headroom cabin + overhead black water tank (classic Pune silhouette!)
+        add_box_bm(accent_bm or target_bm, x, h + 0.45, z, w + 0.35, d + 0.35, 0.85, ang)
+        # Vertical modern accent band (just like Image 1 white+teal & Image 2 white+slate apartments!)
+        if accent_bm:
+            add_box_bm(accent_bm, x, h * 0.5, z, w * 0.28, d + 0.26, h + 0.3, ang)
+            add_box_bm(accent_bm, x, h * 0.5, z, w + 0.26, d * 0.24, h + 0.3, ang)
+        # Stair headroom cabin + rooftop water tank (black or white!)
         add_box_bm(target_bm, x + w * 0.16, h + 1.8, z, 3.2, 3.4, 2.4, ang)
-        gt = bmesh.ops.create_cone(bm_btk, cap_ends=True, cap_tris=False, segments=10, radius1=0.72, radius2=0.72, depth=1.5)
-        bmesh.ops.transform(bm_btk, matrix=Matrix.Translation(bpt(x - w * 0.2, h + 1.55, z)), verts=gt["verts"])
-        # Floor balcony ledges & crisp window panes + chajja sunshade frames
+        tank_bm = bm_btkw if white_tank else bm_btk
+        gt = bmesh.ops.create_cone(tank_bm, cap_ends=True, cap_tris=False, segments=10, radius1=0.72, radius2=0.72, depth=1.5)
+        bmesh.ops.transform(tank_bm, matrix=Matrix.Translation(bpt(x - w * 0.2, h + 1.55, z)), verts=gt["verts"])
+        # Floor balcony ledges + crisp windows (mix of dark glass & warm glowing Night windows!)
         floors = max(2, int(h // 3.15))
         for fl in range(floors):
             fy = 2.0 + fl * 3.1
-            if fy > h - 1.1:
+            if fy > h - 1.0:
                 continue
-            # Continuous subtle balcony slab line
             add_box_bm(target_bm, x, fy - 0.72, z, w + 0.6, d + 0.6, 0.22, ang)
-            # Windows on all 4 facades
-            for sx_f, sz_f in [(w + 0.16, d * 0.62), (w * 0.62, d + 0.16)]:
-                add_box_bm(bm_bw, x, fy, z, sx_f, sz_f, 1.15, ang)
+            win_bm = bm_bw_lit if (random.random() < lit_chance) else bm_bw
+            for sx_f, sz_f in [(w + 0.18, d * 0.56), (w * 0.56, d + 0.18)]:
+                add_box_bm(win_bm, x, fy, z, sx_f, sz_f, 1.15, ang)
             if trim_bm:
-                for sx_f, sz_f in [(w + 0.30, d * 0.68), (w * 0.68, d + 0.30)]:
+                for sx_f, sz_f in [(w + 0.30, d * 0.64), (w * 0.64, d + 0.30)]:
                     add_box_bm(trim_bm, x, fy + 0.08, z, sx_f, sz_f, 1.38, ang)
 
-    # North across the 18m black main road (kept clear of arch camera!)
-    for idx, off_x in enumerate([-52, -20, 24, 56, -86, 90]):
+    def add_rcc_building(x, z, w, d, floors, ang):
+        """Exposed RCC concrete slab/column under-construction building matching Image 1!"""
+        fh = 3.1
+        for fl in range(floors + 1):
+            add_box_bm(bm_brcc, x, 0.25 + fl * fh, z, w, d, 0.32, ang)
+        # Perimeter structural columns
+        for sx in (-w * 0.46, 0, w * 0.46):
+            for sz in (-d * 0.46, d * 0.46):
+                cx = x + sx * math.cos(ang) - sz * math.sin(ang)
+                cz = z + sx * math.sin(ang) + sz * math.cos(ang)
+                add_box_bm(bm_brcc, cx, (floors * fh) * 0.5 + 0.25, cz, 0.48, 0.48, floors * fh + 0.4, ang)
+        # Partial interior brick/masonry walls on lower floors
+        add_box_bm(bm_bterra, x, 2.2, z, w * 0.72, d * 0.62, 3.2, ang)
+
+    # North across Thakar Nagar Road (18m black road — Image 2 gate backdrop!)
+    for idx, off_x in enumerate([-60, -24, 22, 54, -96, 92]):
         bx = mrc["x"] + mr_dx * off_x - north["tx"] * 34.0
         bz = mrc["z"] + mr_dz * off_x - north["tz"] * 34.0
-        pick = [bm_bp, bm_bc, bm_bg, bm_bs][idx % 4]
-        trim = bm_bty if idx in (1, 4) else (bm_btt if idx == 0 else None)
-        add_building(bx, bz, random.uniform(11, 15), random.uniform(9.5, 13.5), random.uniform(10.5, 15.8), mra, pick, trim)
+        specs = [
+            (bm_bp, bm_bterra, bm_bty, False),
+            (bm_bw_wall, bm_bslate, None, True),
+            (bm_bc, bm_bteal, None, True),
+            (bm_bs, bm_bg, None, False),
+        ][idx % 4]
+        add_building(bx, bz, random.uniform(11, 15), random.uniform(9.5, 13.5), random.uniform(10.8, 16.2), mra, specs[0], specs[1], specs[2], specs[3], lit_chance=0.6)
 
-    # Flanking Maan residential houses along East & West corridors
-    for s_idx in [6, 15, 25, 36, 52, 66, 79]:
+    # Flanking colorful Maan residential apartments & under-construction RCC frames (Images 1 & 2!)
+    east_defs = [
+        (6, 30.0, 12.0, 11.0, 15.8, bm_bc, bm_bterra, bm_btt, False, "bldg"),       # Terracotta & cream apt near gate
+        (16, 29.0, 11.5, 10.5, 10.5, bm_bw_wall, bm_bg, None, True, "bldg"),        # White 3-storey villa + white tank
+        (28, 30.0, 12.0, 10.0, 9.8, bm_bp, bm_bty, bm_bty, False, "bldg"),          # KrushnaSeema warm peach/yellow villa
+        (42, 29.5, 12.5, 11.5, 15.2, bm_bw_wall, bm_bteal, None, True, "bldg"),     # Striking White + Teal-Blue apt (Image 1!)
+        (56, 31.0, 11.5, 10.5, 12.0, bm_bg, bm_bslate, None, False, "rcc"),         # Exposed RCC under construction
+        (72, 32.0, 12.0, 11.0, 13.0, bm_bc, bm_bslate, None, False, "bldg"),
+    ]
+    west_defs = [
+        (8, -32.0, 13.0, 11.5, 16.8, bm_bw_wall, bm_bslate, None, True, "bldg"),    # White + Slate-Blue 5-storey apt (Image 2!)
+        (22, -33.0, 11.5, 10.5, 11.0, bm_bp, bm_bterra, None, False, "bldg"),
+        (38, -31.0, 13.5, 11.5, 13.0, bm_bg, bm_bslate, None, False, "rcc"),        # Iconic 4-storey RCC frame (Image 1!)
+        (54, -32.0, 14.0, 11.5, 14.2, bm_bw_wall, bm_bg, bm_bslate, True, "bldg"),  # Modern Grey + White apt (Image 1!)
+        (70, -34.0, 12.0, 11.0, 10.5, bm_bs, bm_bteal, None, False, "bldg"),
+    ]
+    for s_idx, lat, w, d, h, m_main, m_acc, m_tr, wtank, kind in (east_defs + west_defs):
         sp = spine[s_idx]
         pp = spine[max(0, s_idx - 1)]
         pn = spine[min(len(spine) - 1, s_idx + 1)]
@@ -760,28 +852,46 @@ def main():
         l = math.hypot(tx, tz) or 1.0
         nx, nz = tz / l, -tx / l
         ang = math.atan2(tx, -tz)
-        if s_idx in (6, 25, 52, 79):
-            lat = 36.0 + random.uniform(5, 18)
-            add_building(sp["x"] + nx * lat, sp["z"] + nz * lat, random.uniform(10.5, 15), random.uniform(10, 14), random.uniform(9.5, 13.8), ang, random.choice([bm_bc, bm_bp, bm_bg]), random.choice([bm_bty, bm_btt, None]))
-        if s_idx in (15, 36, 66):
-            lat = -(38.0 + random.uniform(6, 20))
-            add_building(sp["x"] + nx * lat, sp["z"] + nz * lat, random.uniform(10.5, 14.5), random.uniform(10, 13.5), random.uniform(9.0, 13.5), ang, random.choice([bm_bc, bm_bs, bm_bg]), random.choice([bm_bty, None]))
+        bx, bz = sp["x"] + nx * lat, sp["z"] + nz * lat
+        if kind == "rcc":
+            add_rcc_building(bx, bz, w, d, 4, ang)
+        else:
+            add_building(bx, bz, w, d, h, ang, m_main, m_acc, m_tr, white_tank=wtank, lit_chance=0.55)
 
-    # Distant Hinjawadi skyline high-rise clusters far on the horizon with subtle floor window bands
-    for tx, tz, th in [(-280, -320, 56), (-220, -340, 46), (235, -305, 52), (305, -265, 42), (-320, 165, 44), (350, 90, 36)]:
-        add_box_bm(bm_tw, tx, th * 0.5, tz, 22, 18, th, 0.22)
-        for fy in range(6, int(th) - 2, 5):
-            add_box_bm(bm_bw, tx, fy, tz, 22.3, 18.3, 1.6, 0.22)
+    # VTP Monarque luxury high-rise township cluster to the North-East (Image 3!) + distant towers
+    vtp_towers = [
+        (170, -235, 24, 18, 68),
+        (215, -210, 22, 18, 74),
+        (250, -165, 24, 18, 64),
+        (195, -150, 20, 18, 56),
+        (135, -195, 18, 16, 48),
+        (-285, -315, 22, 18, 52),
+        (-225, -340, 20, 18, 46),
+        (305, -260, 22, 18, 44),
+    ]
+    for tx, tz, tw, td, th in vtp_towers:
+        add_box_bm(bm_tw, tx, th * 0.5, tz, tw, td, th, 0.22)
+        add_box_bm(bm_bslate, tx, th * 0.5, tz, tw * 0.24, td + 0.3, th + 0.4, 0.22)
+        for fy in range(5, int(th) - 2, 5):
+            win_bm = bm_bw_lit if (random.random() < 0.58) else bm_bw
+            add_box_bm(win_bm, tx, fy, tz, tw + 0.25, td + 0.25, 1.5, 0.22)
 
     for b, name, mat in [
         (bm_bc, "NeighborBuildings_Cream", mat_bldg_cream),
+        (bm_bw_wall, "NeighborBuildings_White", mat_bldg_white),
         (bm_bp, "NeighborBuildings_Peach", mat_bldg_peach),
+        (bm_bterra, "NeighborBuildings_Terracotta", mat_bldg_terracotta),
+        (bm_bteal, "NeighborBuildings_TealBlue", mat_bldg_teal),
+        (bm_bslate, "NeighborBuildings_SlateBlue", mat_bldg_slate),
         (bm_bg, "NeighborBuildings_Grey", mat_bldg_grey),
         (bm_bs, "NeighborBuildings_Sage", mat_bldg_sage),
+        (bm_brcc, "NeighborBuildings_RawRCC", mat_bldg_rcc),
         (bm_bty, "NeighborBuildings_YellowTrim", mat_bldg_trim_y),
         (bm_btt, "NeighborBuildings_TerracottaTrim", mat_bldg_trim_t),
         (bm_bw, "NeighborBuildings_Windows", mat_bldg_win),
+        (bm_bw_lit, "NeighborBuildings_WindowsLit", mat_bldg_win_lit),
         (bm_btk, "NeighborBuildings_WaterTanks", mat_tank_black),
+        (bm_btkw, "NeighborBuildings_WaterTanksWhite", mat_tank_white),
         (bm_tw, "DistantHinjawadiTowers", mat_tower),
     ]:
         apply_box_uv(b, scale=0.14)
